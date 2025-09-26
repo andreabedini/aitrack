@@ -105,12 +105,6 @@ set(RESOURCE_FILES
     Client/src/view/Resource.qrc
 )
 
-# # Process Qt UI files
-# qt5_wrap_ui(UI_HEADERS ${UI_FILES})
-
-# # Process Qt resource files
-# qt5_add_resources(RESOURCE_SOURCES ${RESOURCE_FILES})
-
 # Create executable
 add_executable(${PROJECT_NAME}
     ${SOURCES}
