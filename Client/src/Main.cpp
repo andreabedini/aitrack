@@ -100,8 +100,17 @@ int main( int argc, char *argv[] )
         }
     }
     std::string prefs_path{ "/home/" };
-    std::string models_path{ "/usr/share/aitrack/" };
+    std::string models_path;
     std::string user{ (const char *)getenv( "USER" ) };
+
+    // Check if local models directory exists, otherwise use system path
+    if (std::filesystem::exists("models/")) {
+        models_path = "./";
+    } else if (std::filesystem::exists("../models/")) {
+        models_path = "../";
+    } else {
+        models_path = "/usr/share/aitrack/";
+    }
 
     prefs_path.append( user );
     prefs_path.append( "/.local/share/aitrack" );
