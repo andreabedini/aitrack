@@ -9,14 +9,25 @@
 #include "tracker/TrackerFactory.h"
 #include "view/WindowMain.h"
 #include <QtWidgets/QApplication>
-#include <codecvt>
 #include <cstdlib>
 #include <filesystem>
 #include <omp.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/spdlog.h>
 
-static std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
+// Modern UTF-8 conversion utility
+static std::string wstring_to_utf8(const std::wstring& wstr) {
+    if (wstr.empty()) return {};
+
+    auto utf8_len = std::wcstombs(nullptr, wstr.c_str(), 0);
+    if (utf8_len == static_cast<std::size_t>(-1)) {
+        return {};
+    }
+
+    std::string utf8_str(utf8_len, '\0');
+    std::wcstombs(utf8_str.data(), wstr.c_str(), utf8_len);
+    return utf8_str;
+}
 
 int main( int argc, char *argv[] )
 {
@@ -59,7 +70,8 @@ int main( int argc, char *argv[] )
     if ( state.onnx_set_env_threads )
     {
         std::wstring ws = std::to_wstring( state.onnx_env_threads );
-        putenv( (char *)( "OMP_NUM_THREADS=" + converter.to_bytes( ws ) ).c_str() );
+        std::string env_str = "OMP_NUM_THREADS=" + wstring_to_utf8(ws);
+        putenv( const_cast<char*>(env_str.c_str()) );
     }
     if ( state.onnx_set_num_threads )
     {

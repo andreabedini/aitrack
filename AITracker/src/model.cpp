@@ -1,14 +1,26 @@
 #include "model.h"
 #include "_inference.h"
 
-#include <codecvt>
+#include <locale>
 #include <math.h>
 #include <memory>
 #include <omp.h>
 #include <onnxruntime_cxx_api.h>
 #include <opencv2/core/mat.hpp>
 
-static std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
+// Modern UTF-8 conversion utility
+static std::string wstring_to_utf8(const std::wstring& wstr) {
+    if (wstr.empty()) return {};
+
+    auto utf8_len = std::wcstombs(nullptr, wstr.c_str(), 0);
+    if (utf8_len == static_cast<std::size_t>(-1)) {
+        return {};
+    }
+
+    std::string utf8_str(utf8_len, '\0');
+    std::wcstombs(utf8_str.data(), wstr.c_str(), utf8_len);
+    return utf8_str;
+}
 
 float inline logit( float p )
 {
@@ -45,7 +57,7 @@ StandardTracker::StandardTracker( std::unique_ptr<PositionSolver> &&solver,
 
     // Landmark detector
     session_lm =
-        std::make_unique<Ort::Session>( *enviro, converter.to_bytes( landmark_model_path ).data(), session_options );
+        std::make_unique<Ort::Session>( *enviro, wstring_to_utf8( landmark_model_path ).c_str(), session_options );
 
     // Face detector
     float score_threshold = .8f;

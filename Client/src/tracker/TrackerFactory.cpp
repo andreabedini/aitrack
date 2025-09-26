@@ -44,8 +44,22 @@ std::unique_ptr<TrackerWrapper> TrackerFactory::buildTracker( int          im_wi
             break;
     }
 
-    std::wstring detect_wstr   = std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes( detect_path );
-    std::wstring landmark_wstr = std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes( landmark_path );
+    // Modern UTF-8 conversion utility
+    auto utf8_to_wstring = [](const std::string& str) -> std::wstring {
+        if (str.empty()) return {};
+
+        auto wstr_len = std::mbstowcs(nullptr, str.c_str(), 0);
+        if (wstr_len == static_cast<std::size_t>(-1)) {
+            return {};
+        }
+
+        std::wstring wstr(wstr_len, L'\0');
+        std::mbstowcs(wstr.data(), str.c_str(), wstr_len);
+        return wstr;
+    };
+
+    std::wstring detect_wstr   = utf8_to_wstring( detect_path );
+    std::wstring landmark_wstr = utf8_to_wstring( landmark_path );
 
     try
     {

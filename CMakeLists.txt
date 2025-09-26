@@ -17,6 +17,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOMOC ON)
 
 # Find required packages
 find_package(Qt5 REQUIRED COMPONENTS Core Widgets Gui Network X11Extras)
@@ -24,6 +25,9 @@ find_package(Qt5 REQUIRED COMPONENTS Core Widgets Gui Network X11Extras)
 find_package(OpenCV REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(PkgConfig REQUIRED)
+
+# X11 libraries (required for QGlobalShortcut)
+find_package(X11 REQUIRED)
 
 # Optional packages (use pkg-config for less common libraries)
 pkg_check_modules(XCB xcb)
@@ -125,7 +129,10 @@ target_link_libraries(${PROJECT_NAME}
     opencv_imgcodecs
     opencv_videoio
     opencv_highgui
+    opencv_dnn
+    opencv_objdetect
     spdlog::spdlog
+    ${X11_LIBRARIES}
 )
 
 # ONNXRuntime library
