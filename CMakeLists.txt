@@ -167,5 +167,6 @@ endif()
 # Set rpath for runtime library loading
 set_target_properties(${PROJECT_NAME} PROPERTIES
     INSTALL_RPATH "$ORIGIN/../share/aitrack/lib"
-    BUILD_WITH_INSTALL_RPATH TRUE
+    BUILD_RPATH "${onnxruntime_SOURCE_DIR}/lib"
+    BUILD_WITH_INSTALL_RPATH FALSE
 )
