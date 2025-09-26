@@ -163,6 +163,8 @@ int main( int argc, char *argv[] )
         cli_config.port = udp_port;
         cli_config.ip = udp_host;
         cli_config.show_video_feed = false;
+        // Set a special marker to indicate headless mode
+        cli_config.video_width = -1; // Use as headless mode flag
         conf_mgr->updateConfig(cli_config);
 
         Presenter p((IView &)headless_view, std::move(t_factory), std::move(conf_mgr));

@@ -35,7 +35,15 @@ Presenter::Presenter( IView &view, std::unique_ptr<TrackerFactory> &&t_factory, 
     logger->info( "Searching for cameras..." );
     try
     {
-        all_cameras = camfactory.getCameras( camera_settings );
+        // In headless mode (marked by video_width = -1), only scan the selected camera
+        if ( state.video_width == -1 )
+        {
+            all_cameras = camfactory.getCameras( camera_settings, state.selected_camera );
+        }
+        else
+        {
+            all_cameras = camfactory.getCameras( camera_settings );
+        }
     }
     catch ( const std::exception &ex )
     {

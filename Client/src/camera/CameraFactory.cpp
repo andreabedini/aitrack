@@ -25,24 +25,46 @@ std::unique_ptr<Camera> CameraFactory::buildCamera( int width, int height, int c
     return camera;
 }
 
-std::vector<std::shared_ptr<Camera>> CameraFactory::getCameras( CameraSettings &settings )
+std::vector<std::shared_ptr<Camera>> CameraFactory::getCameras( CameraSettings &settings, int specific_camera )
 {
     std::vector<std::shared_ptr<Camera>> cams;
 
-    for ( int i = 0; i < 5; i++ )
+    if ( specific_camera >= 0 )
     {
+        // Only scan the specific camera requested
         try
         {
-            std::shared_ptr<Camera> c = std::make_shared<OCVCamera>( settings.width, settings.height, settings.fps, i );
+            std::shared_ptr<Camera> c = std::make_shared<OCVCamera>( settings.width, settings.height, settings.fps, specific_camera );
             c->set_settings( settings ); // Brightness / Exposure
             cams.push_back( std::move( c ) );
-            std::cout << "Found ID: " << i << std::endl;
+            std::cout << "Found ID: " << specific_camera << std::endl;
         }
         catch ( const std::exception & )
         {
-            std::cout << "Not found device" << i << std::endl;
+            std::cout << "Not found device" << specific_camera << std::endl;
+            // Add NullCamera as fallback
+            cams.push_back( std::make_shared<NullCamera>() );
+        }
+    }
+    else
+    {
+        // Scan all cameras (original behavior)
+        for ( int i = 0; i < 5; i++ )
+        {
+            try
+            {
+                std::shared_ptr<Camera> c = std::make_shared<OCVCamera>( settings.width, settings.height, settings.fps, i );
+                c->set_settings( settings ); // Brightness / Exposure
+                cams.push_back( std::move( c ) );
+                std::cout << "Found ID: " << i << std::endl;
+            }
+            catch ( const std::exception & )
+            {
+                std::cout << "Not found device" << i << std::endl;
+            }
         }
     }
 
     return cams;
 }
+
